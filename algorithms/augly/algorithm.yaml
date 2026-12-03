@@ -1,0 +1,83 @@
+name: "AugLy (immagini)"
+backend: python
+entry: adapter.py
+python_env: augly
+authors: ["Nome Cognome"]
+reference: "https://arxiv.org/abs/2201.06494"
+description:
+  it: |
+    Data augmentation per **immagini in scala di grigi** salvate come righe di
+    pixel (una riga = un'immagine appiattita). Per ogni nuova riga sceglie
+    un'immagine reale della classe da potenziare e le applica trasformazioni
+    casuali della libreria **AugLy** (rotazione, luminosità, sfocatura, rumore).
+    Usato per bilanciare le classi: le classi più piccole ricevono più righe.
+    Limiti: solo scala di grigi; AugLy non crea immagini nuove, ma varianti di
+    quelle esistenti.
+  en: |
+    Data augmentation for **grayscale images** stored as rows of pixels (one row
+    = one flattened image). Each new row starts from a real image of the class
+    to boost and applies random **AugLy** transformations (rotation, brightness,
+    blur, noise). Used to balance classes: smaller classes get more rows.
+    Limits: grayscale only; AugLy produces variants of existing images, not new ones.
+
+params:
+  - name: target_column
+    label: {it: "Colonna della classe", en: "Class column"}
+    type: string
+    default: "label"
+    help: {it: "Nome della colonna con l'etichetta. Tutte le altre sono pixel.", en: "Name of the label column. All other columns are pixels."}
+
+  - name: balance
+    label: {it: "Bilancia le classi", en: "Balance classes"}
+    type: logical
+    default: true
+    help: {it: "Se attivo, le righe nuove vanno soprattutto alle classi più piccole. Il log indica quante righe servono per bilanciare del tutto.", en: "If on, new rows go mostly to smaller classes. The log shows how many rows are needed for full balance."}
+
+  - name: image_width
+    label: {it: "Larghezza immagine (0 = automatica)", en: "Image width (0 = auto)"}
+    type: integer
+    default: 0
+    min: 0
+    max: 10000
+    help: {it: "0 assume immagini quadrate (es. 784 pixel = 28x28).", en: "0 assumes square images (e.g. 784 pixels = 28x28)."}
+
+  - name: max_rotation
+    label: {it: "Rotazione massima (gradi)", en: "Max rotation (degrees)"}
+    type: numeric
+    default: 15
+    min: 0
+    max: 180
+    help: {it: "0 disattiva la rotazione.", en: "0 disables rotation."}
+
+  - name: brightness_range
+    label: {it: "Variazione luminosità", en: "Brightness range"}
+    type: numeric
+    default: 0.3
+    min: 0
+    max: 0.9
+    help: {it: "Fattore casuale tra 1-x e 1+x. 0 disattiva.", en: "Random factor between 1-x and 1+x. 0 disables."}
+
+  - name: max_blur
+    label: {it: "Sfocatura massima (raggio)", en: "Max blur (radius)"}
+    type: numeric
+    default: 1.0
+    min: 0
+    max: 5
+    help: {it: "0 disattiva la sfocatura.", en: "0 disables blur."}
+
+  - name: noise_var
+    label: {it: "Varianza massima del rumore", en: "Max noise variance"}
+    type: numeric
+    default: 0.01
+    min: 0
+    max: 0.1
+    help: {it: "Rumore gaussiano. 0 disattiva.", en: "Gaussian noise. 0 disables."}
+
+  - name: p_apply
+    label: {it: "Probabilità per trasformazione", en: "Probability per transform"}
+    type: numeric
+    default: 0.7
+    min: 0.1
+    max: 1
+    advanced: true
+    help: {it: "Probabilità che ogni trasformazione attiva venga applicata a una riga.", en: "Chance that each enabled transform is applied to a row."}
