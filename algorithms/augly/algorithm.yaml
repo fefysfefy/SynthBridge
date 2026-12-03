@@ -1,4 +1,6 @@
 name: "AugLy (immagini)"
+modality: image
+requires_labels: false
 backend: python
 entry: adapter.py
 python_env: augly
@@ -6,40 +8,24 @@ authors: ["Nome Cognome"]
 reference: "https://arxiv.org/abs/2201.06494"
 description:
   it: |
-    Data augmentation per **immagini in scala di grigi** salvate come righe di
-    pixel (una riga = un'immagine appiattita). Per ogni nuova riga sceglie
-    un'immagine reale della classe da potenziare e le applica trasformazioni
-    casuali della libreria **AugLy** (rotazione, luminosità, sfocatura, rumore).
-    Usato per bilanciare le classi: le classi più piccole ricevono più righe.
-    Limiti: solo scala di grigi; AugLy non crea immagini nuove, ma varianti di
-    quelle esistenti.
+    Data augmentation di immagini con la libreria **AugLy** (Papakipos & Bitton, 2022).
+    Ogni nuova immagine parte da un'immagine reale e riceve trasformazioni casuali
+    (rotazione, luminosità, contrasto, sfocatura, rumore). Se i dati hanno una colonna
+    `label`, l'opzione di bilanciamento assegna più immagini alle classi più piccole.
+    Limiti: AugLy non crea immagini nuove, ma varianti di quelle esistenti.
   en: |
-    Data augmentation for **grayscale images** stored as rows of pixels (one row
-    = one flattened image). Each new row starts from a real image of the class
-    to boost and applies random **AugLy** transformations (rotation, brightness,
-    blur, noise). Used to balance classes: smaller classes get more rows.
-    Limits: grayscale only; AugLy produces variants of existing images, not new ones.
+    Image data augmentation with the **AugLy** library (Papakipos & Bitton, 2022).
+    Each new image starts from a real one and gets random transformations
+    (rotation, brightness, contrast, blur, noise). If the data has a `label` column,
+    the balance option gives more images to smaller classes.
+    Limits: AugLy produces variants of existing images, not new ones.
 
 params:
-  - name: target_column
-    label: {it: "Colonna della classe", en: "Class column"}
-    type: string
-    default: "label"
-    help: {it: "Nome della colonna con l'etichetta. Tutte le altre sono pixel.", en: "Name of the label column. All other columns are pixels."}
-
   - name: balance
     label: {it: "Bilancia le classi", en: "Balance classes"}
     type: logical
     default: true
-    help: {it: "Se attivo, le righe nuove vanno soprattutto alle classi più piccole. Il log indica quante righe servono per bilanciare del tutto.", en: "If on, new rows go mostly to smaller classes. The log shows how many rows are needed for full balance."}
-
-  - name: image_width
-    label: {it: "Larghezza immagine (0 = automatica)", en: "Image width (0 = auto)"}
-    type: integer
-    default: 0
-    min: 0
-    max: 10000
-    help: {it: "0 assume immagini quadrate (es. 784 pixel = 28x28).", en: "0 assumes square images (e.g. 784 pixels = 28x28)."}
+    help: {it: "Richiede etichette. Le immagini nuove vanno alle classi più piccole; per bilanciare del tutto scegli un numero pari al totale mancante (lo trovi nel log).", en: "Needs labels. New images go to smaller classes; for full balance use the total shortfall (shown in the log)."}
 
   - name: max_rotation
     label: {it: "Rotazione massima (gradi)", en: "Max rotation (degrees)"}
@@ -55,6 +41,16 @@ params:
     default: 0.3
     min: 0
     max: 0.9
+    step: 0.05
+    help: {it: "Fattore casuale tra 1-x e 1+x. 0 disattiva.", en: "Random factor between 1-x and 1+x. 0 disables."}
+
+  - name: contrast_range
+    label: {it: "Variazione contrasto", en: "Contrast range"}
+    type: numeric
+    default: 0.3
+    min: 0
+    max: 0.9
+    step: 0.05
     help: {it: "Fattore casuale tra 1-x e 1+x. 0 disattiva.", en: "Random factor between 1-x and 1+x. 0 disables."}
 
   - name: max_blur
@@ -63,6 +59,7 @@ params:
     default: 1.0
     min: 0
     max: 5
+    step: 0.1
     help: {it: "0 disattiva la sfocatura.", en: "0 disables blur."}
 
   - name: noise_var
@@ -71,7 +68,17 @@ params:
     default: 0.01
     min: 0
     max: 0.1
+    step: 0.005
     help: {it: "Rumore gaussiano. 0 disattiva.", en: "Gaussian noise. 0 disables."}
+
+  - name: p_hflip
+    label: {it: "Probabilità di specchio orizzontale", en: "Horizontal flip probability"}
+    type: numeric
+    default: 0
+    min: 0
+    max: 1
+    step: 0.1
+    help: {it: "Attenzione con immagini mediche: lo specchio può invertire strutture anatomiche. Default 0.", en: "Careful with medical images: flipping can invert anatomy. Default 0."}
 
   - name: p_apply
     label: {it: "Probabilità per trasformazione", en: "Probability per transform"}
@@ -79,5 +86,15 @@ params:
     default: 0.7
     min: 0.1
     max: 1
+    step: 0.05
     advanced: true
-    help: {it: "Probabilità che ogni trasformazione attiva venga applicata a una riga.", en: "Chance that each enabled transform is applied to a row."}
+    help: {it: "Probabilità che ogni trasformazione attiva venga applicata a una immagine (almeno una viene sempre applicata).", en: "Chance that each enabled transform is applied to an image (at least one is always applied)."}
+
+  - name: max_side
+    label: {it: "Lato massimo in pixel (0 = originale)", en: "Max side in pixels (0 = original)"}
+    type: integer
+    default: 0
+    min: 0
+    max: 4096
+    advanced: true
+    help: {it: "Se > 0, le immagini più grandi vengono ridotte prima di augmentarle (più veloce, ma confronta con originali ridotti allo stesso modo).", en: "If > 0, larger images are downscaled before augmentation (faster, but compare against originals downscaled the same way)."}
